@@ -3,6 +3,7 @@
 import type { Translate } from '@prusa/connect-ui/i18n';
 
 import type { Assignment, Spool, Tool } from '../api';
+import { withColourName } from '../colour-name';
 import { toolLabel } from './tool-label';
 
 export interface ToolView {
@@ -12,7 +13,10 @@ export interface ToolView {
   /** The type in the circle: what the printer reports, else what is assigned. */
   circle: string;
   colorRgba: string | undefined;
-  /** The material's name, undefined when no material is assigned. */
+  /**
+   * The material's name with the spool's colour after it, such as
+   * PETG · Jet Black, undefined when no material is assigned.
+   */
   name: string | undefined;
   brand: string;
   /** The spool's grams left and when full, when Materials knows both. */
@@ -72,7 +76,7 @@ export const toolView = (
     label: toolLabel(t, tool.id, single),
     circle: circleOf(tool),
     colorRgba: colour === '' ? undefined : colour,
-    name: named ? nameOf(a) : undefined,
+    name: named ? withColourName(nameOf(a), spool?.color_name) : undefined,
     brand: named ? a.brand_name : '',
     leftG: spool?.remaining_weight_g,
     fullG: full !== undefined && full > 0 ? full : undefined,

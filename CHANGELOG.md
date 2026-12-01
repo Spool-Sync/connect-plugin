@@ -11,6 +11,9 @@ first. `version:` in `module.yaml` is the newest heading below.
   spool's colour from SpoolSync (Prusament PLA · Galaxy Black), so spools of
   one material are told apart by more than the swatch, and the search finds
   a spool by its colour. Spools answer it as `color_name`.
+- **Colour names on the Tools tab**: a tool with a spool on it names the
+  colour after the material (PETG · Jet Black), on the tool tiles, the
+  single-tool view and the MMU slots.
 
 ### Changed
 

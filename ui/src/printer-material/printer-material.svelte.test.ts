@@ -330,6 +330,50 @@ describe('the material section', () => {
       .toBeEnabled();
   });
 
+  it("names the spool's colour after its material on the tool", async () => {
+    const stub = started({
+      [TOOLS]: [
+        printer([
+          tool('0', {
+            assignment: assignment({ spool_id: '7', material_name: 'PETG' }),
+          }),
+          tool('1', {
+            assignment: assignment({ tool_id: '1', spool_id: '8' }),
+          }),
+        ]),
+      ],
+      [`${M}/materials/a/spools`]: [
+        {
+          status: 200,
+          body: {
+            spools: [
+              spool(7, {
+                material_name: 'PETG',
+                color_name: 'Jet Black',
+                tool: { device_id: 'core', tool_id: '0' },
+              }),
+              // The material's name already says the colour: not twice.
+              spool(8, {
+                material_name: 'Galaxy Black',
+                color_name: 'Galaxy Black',
+                tool: { device_id: 'core', tool_id: '1' },
+              }),
+            ],
+            total: 2,
+          },
+        },
+      ],
+    });
+    await draw(stub);
+
+    await expect
+      .element(page.getByText('PETG · Jet Black', { exact: true }))
+      .toBeVisible();
+    await expect
+      .element(page.getByText('Galaxy Black', { exact: true }))
+      .toBeVisible();
+  });
+
   it('shows what is left of the one tool of a printer and unloads it', async () => {
     const stub = started({
       [TOOLS]: [

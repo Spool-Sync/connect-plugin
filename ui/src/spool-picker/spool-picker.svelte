@@ -22,6 +22,7 @@
   import { onMount } from 'svelte';
 
   import type { Spool } from '../api';
+  import { colourNameOf } from '../colour-name';
   import { cssColour } from '../css-colour';
   import { byColour } from './colour-distance';
   import { heldHost } from '../host';
@@ -124,18 +125,9 @@
     );
   }
 
-  /**
-   * The colour's name, undefined when there is none or the material's name
-   * already says it, as in Prusament PLA Galaxy Black.
-   */
-  const colourName = (s: Spool): string | undefined => {
-    const name = s.color_name?.trim() ?? '';
-    if (name === '') return undefined;
-
-    return s.material_name.toLowerCase().includes(name.toLowerCase())
-      ? undefined
-      : name;
-  };
+  /** The colour's name, undefined when none or the name already says it. */
+  const colourName = (s: Spool): string | undefined =>
+    colourNameOf(s.material_name, s.color_name);
 
   /** What a row says where the spool is: the tool it is on, or its location. */
   const where = (s: Spool): string | undefined => {
