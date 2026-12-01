@@ -119,6 +119,10 @@ func TestGetMapsASpoolToThePlanShape(t *testing.T) {
 	if sp.Filament.DiameterMM != 1.75 || sp.Filament.DensityG == nil || *sp.Filament.DensityG != 1.24 {
 		t.Fatalf("filament %+v", sp.Filament)
 	}
+
+	if sp.Filament.ColorName == nil || *sp.Filament.ColorName != "Galaxy Black" {
+		t.Fatalf("colour name %v, want Galaxy Black", sp.Filament.ColorName)
+	}
 }
 
 // Remaining never goes below 0, however light the spool reads.

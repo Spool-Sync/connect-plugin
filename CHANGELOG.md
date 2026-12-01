@@ -5,6 +5,13 @@ first. `version:` in `module.yaml` is the newest heading below.
 
 ## Unreleased
 
+### Added
+
+- **Colour names in the spool picker**: each row of Load spool names the
+  spool's colour from SpoolSync (Prusament PLA · Galaxy Black), so spools of
+  one material are told apart by more than the swatch, and the search finds
+  a spool by its colour. Spools answer it as `color_name`.
+
 ### Changed
 
 - **Assign during a filament change**: a spool can be assigned to a tool, or

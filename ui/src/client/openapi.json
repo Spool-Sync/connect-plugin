@@ -1741,6 +1741,10 @@
           "color_rgba": {
             "type": "string"
           },
+          "color_name": {
+            "type": "string",
+            "description": "The colour's name in SpoolSync, such as Galaxy Black. Absent when it holds none."
+          },
           "density": {
             "type": "number"
           },

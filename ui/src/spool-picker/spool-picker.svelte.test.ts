@@ -129,6 +129,28 @@ describe('the spool picker', () => {
     expect(clear.element().textContent).toContain('On Tool 1');
   });
 
+  it('names the colour of each spool, and finds a spool by it', async () => {
+    await draw([
+      spool('1', { material_name: 'PLA', color_name: 'Jet Black' }),
+      spool('2', { material_name: 'PLA', color_name: 'Signal White' }),
+      // A material named after its colour does not say it twice.
+      spool('3', { material_name: 'PLA Galaxy Black', color_name: 'Galaxy Black' }),
+    ]);
+
+    await expect
+      .element(page.getByRole('button', { name: /Prusament PLA · Jet Black/ }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole('button', { name: /Prusament PLA · Signal White/ }))
+      .toBeVisible();
+    const galaxy = page.getByRole('button', { name: /PLA Galaxy Black/ });
+    expect(galaxy.element().querySelector('[data-part="colour-name"]')).toBeNull();
+
+    await page.getByRole('searchbox').fill('signal');
+    await expect.element(page.getByRole('button', { name: /Signal White/ })).toBeVisible();
+    expect(page.getByRole('button', { name: /Jet Black/ }).query()).toBeNull();
+  });
+
   it('narrows by the search across brand, name, type and location', async () => {
     await draw([
       spool('1', { location: 'Shelf A' }),

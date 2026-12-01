@@ -7,7 +7,8 @@
   With `material`, the material a printer reports on the tool, only spools of
   that material are offered and the material-type chips are left out: the
   printer already says which it holds. With `colour`, the colour the printer
-  reports, the list is the spools nearest that colour first.
+  reports, the list is the spools nearest that colour first. Each row names
+  the spool's colour, as spools of one material often differ by it alone.
 
   Spools on a tool come after the rest: a spool a printer already holds is the
   one a person means least often. The picker keeps no choice of its own; the
@@ -98,7 +99,7 @@
       if (chosenType !== undefined && s.type !== chosenType) return false;
       if (needle === '') return true;
 
-      return `${s.brand_name} ${s.material_name} ${s.type} ${s.location}`
+      return `${s.brand_name} ${s.material_name} ${s.color_name ?? ''} ${s.type} ${s.location}`
         .toLowerCase()
         .includes(needle);
     });
@@ -122,6 +123,19 @@
         s.tool.tool_id !== here.tool_id)
     );
   }
+
+  /**
+   * The colour's name, undefined when there is none or the material's name
+   * already says it, as in Prusament PLA Galaxy Black.
+   */
+  const colourName = (s: Spool): string | undefined => {
+    const name = s.color_name?.trim() ?? '';
+    if (name === '') return undefined;
+
+    return s.material_name.toLowerCase().includes(name.toLowerCase())
+      ? undefined
+      : name;
+  };
 
   /** What a row says where the spool is: the tool it is on, or its location. */
   const where = (s: Spool): string | undefined => {
@@ -209,6 +223,7 @@
         {@const colour = cssColour(s.color_rgba)}
         {@const isSelected = selected === s.id}
         {@const place = where(s)}
+        {@const named = colourName(s)}
         <li>
           <button
             type="button"
@@ -231,6 +246,11 @@
             <span class="flex min-w-0 flex-1 flex-col gap-1">
               <span class="truncate text-sm font-medium">
                 {s.brand_name} {s.material_name}
+                {#if named !== undefined}
+                  <span data-part="colour-name" class="font-normal text-muted-foreground">
+                    · {named}
+                  </span>
+                {/if}
               </span>
               <span
                 class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"

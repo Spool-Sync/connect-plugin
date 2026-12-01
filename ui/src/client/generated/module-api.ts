@@ -669,6 +669,8 @@ export interface components {
             class: string;
             type: string;
             color_rgba: string;
+            /** @description The colour's name in SpoolSync, such as Galaxy Black. Absent when it holds none. */
+            color_name?: string;
             density?: number;
             diameter_um?: number;
             full_weight_g?: number;

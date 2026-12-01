@@ -93,6 +93,9 @@ type FilamentType struct {
 	Material string  `json:"material"`
 	Name     string  `json:"name"`
 	Color    *string `json:"color"`
+	// ColorName is SpoolSync's name for the colour, such as Galaxy Black,
+	// nil when it holds none.
+	ColorName *string `json:"color_name"`
 	// DiameterMM is the filament's diameter, 1.75 by default in SpoolSync.
 	DiameterMM float64 `json:"diameter_mm"`
 	// DensityG is the density in g/cm³, null when SpoolSync holds none.
@@ -707,7 +710,7 @@ type wireFilamentType struct {
 
 func (w wireFilamentType) filamentType() FilamentType {
 	return FilamentType{
-		ID: w.ID, Brand: w.Brand, Material: w.Material, Name: w.Name, Color: w.ColorHex,
+		ID: w.ID, Brand: w.Brand, Material: w.Material, Name: w.Name, Color: w.ColorHex, ColorName: w.Color,
 		DiameterMM: w.DiameterMM, DensityG: w.DensityG, SpoolWeightG: w.SpoolWeightG, NetWeightG: w.NetWeightG,
 		OptMaterialUUID: w.OptMaterialUUID, Custom: w.Custom, ReorderThresholdG: w.ReorderThresholdG, Notes: w.Notes,
 	}

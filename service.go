@@ -255,6 +255,15 @@ func colourRGBA(hex *string) string {
 	return *hex
 }
 
+// orEmpty is the text s points at, trimmed, and empty for nil.
+func orEmpty(s *string) string {
+	if s == nil {
+		return ""
+	}
+
+	return strings.TrimSpace(*s)
+}
+
 // newService returns the service over SpoolSync, the database and the host's doors.
 // The follower is set by the caller, which needs the service's callbacks first.
 func newService(ss inventory, st *store.Store, log *slog.Logger, maxSpools int,
@@ -269,16 +278,18 @@ func newService(ss inventory, st *store.Store, log *slog.Logger, maxSpools int,
 
 // spoolView is a spool in Materials' shape, as the module answers it.
 type spoolView struct {
-	ID                string     `json:"id"`
-	UUID              string     `json:"uuid"`
-	Source            string     `json:"source"`
-	MaterialUUID      string     `json:"material_uuid"`
-	MaterialSource    string     `json:"material_source"`
-	MaterialName      string     `json:"material_name"`
-	BrandName         string     `json:"brand_name"`
-	Class             string     `json:"class"`
-	Type              string     `json:"type"`
-	ColorRGBA         string     `json:"color_rgba"`
+	ID             string `json:"id"`
+	UUID           string `json:"uuid"`
+	Source         string `json:"source"`
+	MaterialUUID   string `json:"material_uuid"`
+	MaterialSource string `json:"material_source"`
+	MaterialName   string `json:"material_name"`
+	BrandName      string `json:"brand_name"`
+	Class          string `json:"class"`
+	Type           string `json:"type"`
+	ColorRGBA      string `json:"color_rgba"`
+	// ColorName is the colour's name, such as Galaxy Black, empty when none.
+	ColorName         string     `json:"color_name,omitempty"`
 	Density           *float64   `json:"density,omitempty"`
 	DiameterUM        int        `json:"diameter_um,omitempty"`
 	FullWeightG       float64    `json:"full_weight_g"`
@@ -317,6 +328,7 @@ func spoolOf(sp spoolsync.Spool, placed *follower.Placement) spoolView {
 		Class:          "FFF",
 		Type:           ft.Material,
 		ColorRGBA:      colourRGBA(ft.Color),
+		ColorName:      orEmpty(ft.ColorName),
 		Density:        ft.DensityG,
 		DiameterUM:     int(math.Round(ft.DiameterMM * 1000)),
 		// Materials' full weight is the full spool's: the filament it held new and the spool.
