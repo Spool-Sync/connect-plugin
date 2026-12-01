@@ -15,6 +15,13 @@ first. `version:` in `module.yaml` is the newest heading below.
   colour after the material (PETG · Jet Black), on the tool tiles, the
   single-tool view and the MMU slots.
 
+### Fixed
+
+- **Filament usage chart colours**: each line is drawn in its filament's own
+  colour, not the next colour of a five-colour palette, so the Red spool's
+  line is red and two spools no longer share one colour. A faint halo keeps a
+  black line visible on the dark theme and a white one on the light theme.
+
 ### Changed
 
 - **Assign during a filament change**: a spool can be assigned to a tool, or

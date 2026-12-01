@@ -15,14 +15,15 @@
     CardContent,
     CardHeader,
     CardTitle,
-    LineChart,
     Skeleton,
-    type ChartSeries,
   } from '@prusa/connect-ui/primitives';
   import { formatNumber } from '@prusa/connect-ui/i18n';
 
   import type { Overview } from '../api';
   import { heldHost } from '../host';
+  import SpoolLineChart, {
+    type SpoolSeries,
+  } from '../spool-chart/spool-line-chart.svelte';
   import { kilograms } from './weights';
 
   interface Props {
@@ -59,12 +60,14 @@
       ? t('materials.overview.kg', { kg: kilograms(grams) })
       : t('materials.overview.g', { g: formatNumber(Math.round(grams)) });
 
-  const usage = $derived<ChartSeries[]>(
+  // Each line in its filament's own colour, so the red spool's line is red.
+  const usage = $derived<SpoolSeries[]>(
     (overview?.usage ?? [])
       .filter((line) => line.points.length > 0)
       .map((line) => ({
         id: line.id,
         label: line.label,
+        colour: line.colour ?? undefined,
         points: line.points.map((p) => ({
           at: Date.parse(p.date),
           value: p.grams,
@@ -130,7 +133,7 @@
             {t('materials.overview.noHistory')}
           </p>
         {:else}
-          <LineChart
+          <SpoolLineChart
             series={usage}
             unit="g"
             label={t('materials.overview.usage')}
