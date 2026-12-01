@@ -217,7 +217,8 @@
     if (!operate) return t('materials.printer.notOperator');
     if (slot.unassign === 'printing')
       return t('materials.tools.unloadPrinting');
-    if (slot.unassign === 'busy') return t('materials.printer.busy');
+    if (slot.unassign === 'busy')
+      return reasonText(t, 'busy', 'unassign', printer?.state ?? '', '');
     if (slot.unassign !== '') return t('error.spool-sync/TOOL_REFUSED');
     if (loaded === undefined) return t('materials.tools.nothingLoaded');
     return undefined;

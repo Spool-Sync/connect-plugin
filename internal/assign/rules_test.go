@@ -71,8 +71,8 @@ func TestMayAssign(t *testing.T) {
 		{"reporter in PRINTING", true, "PRINTING", reported("PETG"), material("PETG"), Allowed},
 		{"another material in PRINTING", true, "PRINTING", reported("PETG"), material("PLA"), ReportedLoaded},
 		{"reporter in PAUSED", true, "PAUSED", reported("PETG"), material("PETG"), Allowed},
-		{"reporter in BUSY", true, "BUSY", reported("PETG"), material("PETG"), WhileBusy},
-		{"reporter in MANIPULATING", true, "MANIPULATING", reported("PETG"), material("PETG"), WhileBusy},
+		{"reporter in BUSY", true, "BUSY", reported("PETG"), material("PETG"), Allowed},
+		{"reporter in MANIPULATING", true, "MANIPULATING", reported("PETG"), material("PETG"), Allowed},
 		{"reporter in ATTENTION", true, "ATTENTION", reported("PETG"), material("PETG"), WhileBusy},
 		{"reporter in ERROR", true, "ERROR", reported("PETG"), material("PETG"), WhileBusy},
 		{"reporter in UNKNOWN", true, "UNKNOWN", reported("PETG"), material("PETG"), WhileBusy},
@@ -112,11 +112,13 @@ func TestMayAssign(t *testing.T) {
 		{"reporter reports no material", true, "IDLE", reported(""), material("PLA"), ReportedEmpty},
 		// Reporting printer (MK4), online with a loaded material allows only assign
 		{"reporter online and loaded", true, "IDLE", reported("PETG"), material("PETG"), Allowed},
-		// Reporting printer (MK4), busy locks every action
-		{"reporter busy", true, "BUSY", reported("PETG"), material("PETG"), WhileBusy},
+		// A filament change allows an assign: the report is the filament going out
+		{"reporter busy", true, "BUSY", reported("PETG"), material("PETG"), Allowed},
+		{"changing to another material", true, "BUSY", reported("PETG"), material("PLA"), Allowed},
+		{"changing with nothing reported yet", true, "MANIPULATING", Tool{Reports: true}, material("PLA"), Allowed},
 		// A spool read off its NFC tag refuses re-assignment
 		{"NFC", true, "IDLE", Tool{Reports: true, Reported: new("PETG"), FromNFC: true}, material("PETG"), ReadOffTag},
-		{"NFC while busy", true, "BUSY", Tool{Reports: true, Reported: new("PETG"), FromNFC: true}, material("PETG"), WhileBusy},
+		{"NFC while busy", true, "BUSY", Tool{Reports: true, Reported: new("PETG"), FromNFC: true}, material("PETG"), ReadOffTag},
 		{"NFC offline", false, "", Tool{Reports: true, Reported: new("PETG"), FromNFC: true}, material("PETG"), ReadOffTag},
 		// Non-reporting printer (MK3), offline, online and busy all allow
 		{"non-reporter offline with no report", false, "", Tool{}, material("PLA"), Allowed},
@@ -142,8 +144,8 @@ func TestMayUnassign(t *testing.T) {
 		{"material reported", true, "IDLE", reported("PETG"), Allowed},
 		{"reporter in PRINTING", true, "PRINTING", Tool{Reports: true}, WhilePrinting},
 		{"reporter in PAUSED", true, "PAUSED", Tool{Reports: true}, WhilePrinting},
-		{"reporter in BUSY", true, "BUSY", Tool{Reports: true}, WhileBusy},
-		{"reporter in MANIPULATING", true, "MANIPULATING", Tool{Reports: true}, WhileBusy},
+		{"reporter in BUSY", true, "BUSY", Tool{Reports: true}, Allowed},
+		{"reporter in MANIPULATING", true, "MANIPULATING", Tool{Reports: true}, Allowed},
 		{"reporter in ATTENTION", true, "ATTENTION", Tool{Reports: true}, WhileBusy},
 		{"reporter in ERROR", true, "ERROR", Tool{Reports: true}, WhileBusy},
 		{"reporter in UNKNOWN", true, "UNKNOWN", Tool{Reports: true}, WhileBusy},
@@ -165,8 +167,8 @@ func TestMayUnassign(t *testing.T) {
 		{"non-reporter in SOMETHING_NEW", true, "SOMETHING_NEW", notReporting(), WhileBusy},
 		// Blocks removing the assignment while the printer is printing
 		{"printing", true, "PRINTING", reported("PETG"), WhilePrinting},
-		// Blocks removing the assignment while the printer is changing filament
-		{"changing filament", true, "BUSY", reported("PETG"), WhileBusy},
+		// Allows clearing the assignment while the printer changes filament
+		{"changing filament", true, "BUSY", reported("PETG"), Allowed},
 		// Allows the unset of an MMU slot that still reports its material type
 		{"slot still reports", true, "IDLE", reported("PETG"), Allowed},
 		// Allows clearing an offline printer

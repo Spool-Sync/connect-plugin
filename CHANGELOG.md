@@ -3,6 +3,17 @@
 What an operator sees change when they upgrade this module, newest release
 first. `version:` in `module.yaml` is the newest heading below.
 
+## Unreleased
+
+### Changed
+
+- **Assign during a filament change**: a spool can be assigned to a tool, or
+  its assignment cleared, while the printer changes filament (BUSY or
+  MANIPULATING), so the spool being loaded can be picked as it goes in. The
+  material the tool reports is not checked mid-change, as it is still the
+  filament going out or none yet. A spool read off an NFC tag still refuses
+  a hand assign, and ATTENTION, ERROR and unknown states still refuse both.
+
 ## 0.2.2 - 2026-11-27
 
 ### Fixed

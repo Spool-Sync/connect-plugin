@@ -3,7 +3,9 @@
 // OCL v1.1 + Micro v1 + NoSaaS v1 + SWAtt v1 (https://github.com/prusa3d/prusa-connect), as this module is.
 // Changed: an assign goes through while printing (it only records the spool
 // and starts its count; nothing is sent to the printer). An unassign is still
-// refused, as it stands for unloading the filament.
+// refused, as it stands for unloading the filament. A filament change (BUSY,
+// MANIPULATING) refuses neither: a person assigns the spool they are loading,
+// or clears the one they unload, while the printer changes it.
 // Package assign holds the rules for when a person may change the material
 // on a printer tool.
 package assign
@@ -24,7 +26,8 @@ const (
 	// a change goes through.
 	Offline State = iota
 	Printing
-	// Busy is a printer that may change its filament by itself.
+	// Busy is a printer changing its filament. Its reported material is the
+	// old one or none until the change ends.
 	Busy
 	// Standby is a printer that is idle or done with a job.
 	Standby
@@ -57,7 +60,8 @@ type Reason string
 const (
 	Allowed       Reason = ""
 	WhilePrinting Reason = "printing"
-	// WhileBusy also covers a state the rules do not trust.
+	// WhileBusy is a state the rules do not trust, such as ATTENTION or ERROR.
+	// The wire name predates a filament change being allowed.
 	WhileBusy Reason = "busy"
 	// ReportedLoaded is a tool that reports a material the candidate does not match.
 	ReportedLoaded Reason = "reported-loaded"
@@ -146,11 +150,11 @@ func Matches(reported string, c Candidate) bool {
 
 // refusedState is the refusal the printer's state alone gives, for an assign
 // and an unassign alike.
-func refusedState(s State, t Tool) Reason {
+func refusedState(s State) Reason {
 	switch {
 	case s == Printing:
 		return WhilePrinting
-	case s == Offline, s == Standby, s == Busy && !t.Reports:
+	case s == Offline, s == Standby, s == Busy:
 		return Allowed
 	}
 
@@ -165,7 +169,7 @@ func MayAssign(s State, t Tool, c Candidate) Reason {
 		s = Standby
 	}
 
-	if r := refusedState(s, t); r != Allowed {
+	if r := refusedState(s); r != Allowed {
 		return r
 	}
 
@@ -174,7 +178,9 @@ func MayAssign(s State, t Tool, c Candidate) Reason {
 		return ReadOffTag
 	}
 
-	if s == Offline || !t.Reports {
+	// Offline, the report may be old. Mid-change, it is the filament going
+	// out or none yet, not the one going in.
+	if s == Offline || s == Busy || !t.Reports {
 		return Allowed
 	}
 
@@ -191,6 +197,6 @@ func MayAssign(s State, t Tool, c Candidate) Reason {
 
 // MayUnassign says whether a person may take the material off the tool. On a
 // reporting printer the reported material stays.
-func MayUnassign(s State, t Tool) Reason {
-	return refusedState(s, t)
+func MayUnassign(s State, _ Tool) Reason {
+	return refusedState(s)
 }

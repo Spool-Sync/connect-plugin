@@ -1,16 +1,13 @@
 // Why a change to a tool is refused.
 //
 // The module answers a reason for each tool, and the same reason in `params`
-// when it refuses a change. Busy covers a filament change, and also a state
-// the rules do not trust, such as ATTENTION. That one names the state
-// instead, as Core's printer list labels it.
+// when it refuses a change. Busy is a state the rules do not trust, such as
+// ATTENTION, named as Core's printer list labels it. A filament change refuses
+// nothing: a person assigns the spool they load while the printer loads it.
 import { PRINTER_STATE_LABEL_KEY } from '@prusa/connect-ui/domain';
 import { t as coreT, type Translate } from '@prusa/connect-ui/i18n';
 
 import { stateOf } from '../printer-row';
-
-/** The busy states: the printer is changing filament. */
-const CHANGING = new Set(['BUSY', 'MANIPULATING']);
 
 /** The text for a reason, and undefined when the change is allowed. */
 export const reasonText = (
@@ -26,11 +23,9 @@ export const reasonText = (
         ? t('materials.printer.assignPrinting')
         : t('materials.printer.unassignPrinting');
     case 'busy':
-      return CHANGING.has(state)
-        ? t('materials.printer.busy')
-        : t('materials.printer.state', {
-            state: coreT(PRINTER_STATE_LABEL_KEY[stateOf(true, state)]),
-          });
+      return t('materials.printer.state', {
+        state: coreT(PRINTER_STATE_LABEL_KEY[stateOf(true, state)]),
+      });
     case 'reported-empty':
       return t('materials.printer.reportedEmpty');
     case 'reported-loaded':

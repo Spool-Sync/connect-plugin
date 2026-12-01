@@ -831,7 +831,7 @@
       "delete": {
         "operationId": "unassign-tool",
         "summary": "Unassign a tool",
-        "description": "Takes the person's assignment off the tool. A tool that reports a material keeps what the printer reports. Refused with spool-sync/TOOL_REFUSED while the printer prints or is busy. The host takes operate_resource on the module's instance before this is called, and the module asks the host with access.check whether the caller may operate the printer.",
+        "description": "Takes the person's assignment off the tool. A tool that reports a material keeps what the printer reports. Refused with spool-sync/TOOL_REFUSED while the printer prints, or in a state the rules do not trust such as ATTENTION or ERROR. A filament change does not refuse it. The host takes operate_resource on the module's instance before this is called, and the module asks the host with access.check whether the caller may operate the printer.",
         "responses": {
           "204": {
             "description": "Unassigned."
